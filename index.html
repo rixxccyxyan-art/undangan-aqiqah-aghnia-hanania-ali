@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <!-- Pengaturan layar HP & Anti-Zoom untuk pengguna iPhone (iOS) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Undangan Digital</title>
+
+    <!-- =================================================================
+         BAGIAN CSS (PENGATURAN TAMPILAN & TATA LETAK)
+         ================================================================= -->
+    <style>
+        /* Reset margin bawaan browser agar layar penuh tanpa celah putih */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+      
+        /* Mengaktifkan efek scroll vertikal yang halus */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Pengaturan background utama website menggunakan file lokal body.webp */
+        body {
+            background: #ffccd5;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: sans-serif;
+            color: #000000;
+        }
+
+        /* Pembungkus utama agar tampilan tetap proporsional */
+        .container-utama {
+            width: 100%;
+            max-width: 1080px;
+        }
+
+        /* Pengaturan setiap section (ukuran standar 1080 x 1920 pixel) */
+        section {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1080 / 1920;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            overflow: hidden;
+            border-bottom: 1px solid #cccccc;
+        }
+
+        /* Pengaturan video background agar memenuhi section */
+        .video-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Video memenuhi layar tanpa gepeng */
+            z-index: 0; /* Memposisikan video di belakang konten teks */
+        }
+
+      /* Memaksa kotak putih di Section 1 (Cover) turun ke bagian paling bawah */
+#sec-cover .konten-box {
+    position: absolute;
+    bottom: 30px; /* Jarak dari bawah layar (bisa diatur: makin besar angka makin ke atas) */
+    width: 90%;
+    max-width: 480px;
+}
+      #sec-cover .konten-box {
+            position: absolute;
+            bottom: 30px;
+            width: 90%;
+            max-width: 480px;
+        }
+
+        #sec-countdown .konten-box {
+            position: absolute;
+            bottom: 75px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 450px;
+            background-color: rgba(255, 255, 255, 0.85);
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        .countdown {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .countdown-item {
+            padding: 8px 2px;
+            border: 1px solid #888888;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.95);
+            text-align: center;
+        }
+
+        .countdown-number {
+            display: block;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .countdown-label {
+            display: block;
+            font-size: 10px;
+            margin-top: 2px;
+        }
+    
+        /* Kotak pembungkus konten teks agar mudah dibaca di atas video */
+        .konten-box {
+            position: relative;
+            background-color: r(255, 255, 255, 0.85); /* Putih semi-transparan */
+            padding: 24px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            z-index: 1; /* Berada di atas video */
+        }
+
+        /* Pengaturan form RSVP */
+        .form-grup {
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .form-grup label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        /* Ukuran font minimal 16px mencegah auto-zoom di iPhone (iOS) */
+        .form-grup input,
+        .form-grup select,
+        .form-grup textarea {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px; 
+            border: 1px solid #888888;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 10px 16px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        /* Tombol musik melayang di pojok kanan atas */
+        #btn-musik {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            padding: 10px 14px;
+            background-color: #ffffff;
+            border: 1px solid #000000;
+            border-radius: 50px;
+        }
+
+        /* Navigasi bawah tengah */
+        .navigasi-bawah {
+            position: fixed;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 1px solid #000000;
+            border-radius: 30px;
+            padding: 8px 12px;
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            max-width: 95vw;
+        }
+
+        .navigasi-bawah a {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #000000;
+            font-size: 10px;
+            min-width: 40px;
+        }
+
+        .navigasi-bawah img {
+            width: 20px;
+            height: 20px;
+            margin-bottom: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =================================================================
+         FITUR MUSIK LATAR BELAKANG
+         ================================================================= -->
+    <audio id="audio-undangan" loop>
+        <source src="musik.mp3" type="audio/mpeg">
+    </audio>
+    <button id="btn-musik" onclick="toggleMusik()">Putar Musik</button>
+
+
+    <!-- =================================================================
+         NAVIGASI BAWAH TENGAH (IKON SVG LOKAL)
+         ================================================================= -->
+    <nav class="navigasi-bawah">
+        <a href="#sec-cover"><img src="icon-cover.svg" alt="Cover">Cover</a>
+        <a href="#sec-doa"><img src="icon-doa.svg" alt="Doa">Doa</a>
+        <a href="#sec-anak"><img src="icon-anak.svg" alt="Nama">Nama</a>
+        <a href="#sec-countdown"><img src="icon-countdown.svg" alt="Waktu">Waktu</a>
+        <a href="#sec-lokasi"><img src="icon-lokasi.svg" alt="Lokasi">Lokasi</a>
+        <a href="#sec-rsvp"><img src="icon-rsvp.svg" alt="RSVP">RSVP</a>
+        <a href="#sec-gift"><img src="icon-gift.svg" alt="Gift">Gift</a>
+        <a href="#sec-penutup"><img src="icon-penutup.svg" alt="Penutup">Akhir</a>
+    </nav>
+
+
+    <!-- =================================================================
+         KONTEN UTAMA (8 SECTION DENGAN VIDEO LOKAL)
+         ================================================================= -->
+    <main class="container-utama">
+
+        <!-- 1. COVER -->
+        <section id="sec-cover">
+            <video class="video-bg" muted playsinline preload="auto">
+                <source src="1.mp4" type="video/mp4">
+            </video>
+            <div class="konten-box">
+                <p></p>
+                <h1></h1>
+                <br>
+                <p></p>
+                <h2 id="nama-tamu"></h2>
+                <br>
+                <button onclick="bukaUndangan()">Buka Undangan</button>
+            </div>
+        </section>
+        <!-- 2. OPENING DOA -->
+        <section id="sec-doa">
+            <video class="video-bg" muted playsinline preload="auto">
+                <source src="2.mp4" type="video/mp4">
+            </video>
+            <div class="konten">
+                <h2></h2>
+                <br>
+                <p></p>
+                <br>
+                <p></p>
+            </div>
+        </section>
+
+        <!-- 3. NAMA ANAK YANG AKAN DI AQIQAH -->
+        <section id="sec-">
+            <video class="video-bg" muted playsinline preload="auto">
+                <source src="3.mp4" type="video/mp4">
+            </video>
+            <div class="konten">
+                <p></p>
+                <br>
+                <h1></h1>
+                <p></p>
+            </div>
+        </section>
+
+        <!-- 4. COUNTDOWN ACARA -->
+<section id="sec-countdown">
+    <video class="video-bg" muted playsinline preload="auto">
+        <source src="4.mp4" type="video/mp4">
+    </video>
+    <div class="konten-box">
+        <!-- Teks di atas kotak countdown (sesuai desain Canva kamu) -->
+        <p style="font-size: 14px; margin-bottom: 5px;">Menuju Hari Bahagia</p>
+        
+        <!-- 4 Kotak Berjajar (Column) -->
+        <div class="countdown">
+            <div class="countdown-item">
+                <span id="cd-hari" class="countdown-number">00</span>
+                <span class="countdown-label">Hari</span>
+            </div>
+            <div class="countdown-item">
+                <span id="cd-jam" class="countdown-number">00</span>
+                <span class="countdown-label">Jam</span>
+            </div>
+            <div class="countdown-item">
+                <span id="cd-menit" class="countdown-number">00</span>
+                <span class="countdown-label">Menit</span>
+            </div>
+            <div class="countdown-item">
+                <span id="cd-detik" class="countdown-number">00</span>
+                <span class="countdown-label">Detik</span>
+            </div>
+        </div>
+
+        <!-- Teks selesai (muncul otomatis jika waktu habis) -->
+        <h3 id="pesan-selesai" style="display: none; margin-top: 10px; font-size: 14px;">Acara telah selesai</h3>
+    </div>
+</section>
+
+<!-- 5. LOKASI -->
+        <section id="sec-lokasi">
+            <video class="video-bg" muted playsinline preload="auto">
+                <source src="5.mp4" type="video/mp4">
+            </video>
+            <!-- Menggunakan style transparan (background: transparent) tanpa kotak putih -->
+            <div class="konten-box" style="background: transparent; box-shadow: none; padding: 5px; max-width: 450px;">
+                <h2 style="font-size: 18px; margin-bottom: 5px; color: #000;"></h2>
+                <p style="font-size: 13px; margin-bottom: 8px; color: #000;"></p>
+                
+                <!-- Kotak Peta Google Maps (Embed) -->
+                <div style="width: 100%; height: 160px; border-radius: 8px; overflow: hidden; margin-bottom: 8px; border: 2px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
+                    <iframe 
+                        width="100%" 
+                        height="100%" 
+                        style="border:0;" 
+                        allowfullscreen="" 
+                        loading="lazy" 
+                        referrerpolicy="no-referrer-when-downgrade"
+                        src="https://maps.google.com/maps?q=-8.556719,116.146985&z=17&output=embed">
+                    </iframe>
+                </div>
+
+                <!-- Tombol Navigasi -->
+                <a href="https://maps.app.goo.gl/AvG3FTCBqUEh5po46" target="_blank">
+                    <button type="button" style="padding: 8px 16px; font-size: 13px; border-radius: 20px; background: rgba(255,255,255,0.9); font-weight: bold;">Buka Google Maps Aplikasi</button>
+                </a>
+            </div>
+        </section>
+      
+        <!-- 6. RSVP -->
+        <section id="sec-rsvp">
+            <video class="video-bg" muted playsinline preload="auto">
+                <source src="6.mp4" type="video/mp4">
+            </video>
+            <div class="konten-box">
+                <h2>Konfirmasi Kehadiran (RSVP)</h2>
+                <br>
+                <form id="form-rsvp">
+                    <div class="form-grup">
+                        <label for="rsvp-nama">Nama Lengkap:</label>
+                        <input type="text" id="rsvp-nama" name="nama" required placeholder="Masukkan nama Anda">
+                    </div>
+                    <div class="form-grup">
+                        <label for="rsvp-status">Konfirmasi Kehadiran:</label>
+                        <select id="rsvp-status" name="status" required>
+                            <option value="Hadir">Hadir</option>
+                            <option value="Tidak Hadir">Tidak Hadir</option>
+                        </select>
+                    </div>
+                    <div class="form-grup">
+                        <label for="rsvp-jumlah">Jumlah Tamu:</label>
+                        <input type="number" id="rsvp-jumlah" name="jumlah" min="1" max="2" value="0" required>
+                        <small style="font-size: 12px; opacity: 0.8;">Termasuk Anda, max 2 orang dewasa</small>
+                    </div>
+                    <div class="form-grup">
+                        <label for="rsvp-ucapan">Ucapan & Doa:</label>
+                        <textarea id="rsvp-ucapan" name="ucapan" rows="3" placeholder="Tulis doa atau ucapan..."></textarea>
+                    </div>
+                    <button type="submit" id="btn-kirim-rsvp">Kirim Konfirmasi</button>
+                </form>
+                <p id="status-kirim" style="margin-top: 10px; font-size: 14px;"></p>
+            </div>
+        </section>
+      
+
+        <!-- 8. PENUTUP -->
+        <section id="sec-penutup">
+            <video class="video-bg" muted playsinline preload="auto">
+                <source src="7.mp4" type="video/mp4">
+            </video>
+            <div class="">
+                <h2>Terima Kasih</h2>
+                <br>
+                <p>Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.</p>
+                <br>
+                <p>Wassalamu'alaikum Warahmatullahi Wabarakatuh.</p>
+                <br>
+                <p><strong>Keluarga Besar</strong></p>
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- =================================================================
+         BAGIAN JAVASCRIPT (FUNGSI & INTERAKTIVITAS)
+         ================================================================= -->
+    <script>
+        /* 1. MENGAMBIL NAMA TAMU DARI PARAMETER URL (?to=NamaTamu) */
+        const urlParams = new URLSearchParams(window.location.search);
+        const namaTamu = urlParams.get('to');
+        
+        if (namaTamu) {
+            document.getElementById('nama-tamu').innerText = namaTamu;
+            document.getElementById('rsvp-nama').value = namaTamu;
+        }
+
+
+        /* 2. KONTROL MUSIK & TOMBOL BUKA UNDANGAN */
+        const audio = document.getElementById('audio-undangan');
+        const btnMusik = document.getElementById('btn-musik');
+        let sedangPutar = false;
+
+        function toggleMusik() {
+            if (sedangPutar) {
+                audio.pause();
+                btnMusik.innerText = "Putar Musik";
+                sedangPutar = false;
+            } else {
+                audio.play();
+                btnMusik.innerText = "Jeda Musik";
+                sedangPutar = true;
+            }
+        }
+
+        function bukaUndangan() {
+            if (!sedangPutar) {
+                toggleMusik();
+            }
+            document.getElementById('sec-doa').scrollIntoView({ behavior: 'smooth' });
+        }
+
+
+        /* 3. COUNTDOWN ACARA (4 KOTAK KOLOM) */
+        // Atur tanggal dan waktu acara Anda di sini (Format: YYYY-MM-DDTHH:MM:SS)
+        const tanggalAcara = new Date("2026-12-26T09:11:00").getTime();
+
+        const hitungMundur = setInterval(function() {
+            const sekarang = new Date().getTime();
+            const selisih = tanggalAcara - sekarang;
+
+            // Jika waktu acara sudah terlewati
+            if (selisih < 0) {
+                clearInterval(hitungMundur);
+                document.getElementById("cd-hari").innerText = "00";
+                document.getElementById("cd-jam").innerText = "00";
+                document.getElementById("cd-menit").innerText = "00";
+                document.getElementById("cd-detik").innerText = "00";
+                document.getElementById("pesan-selesai").style.display = "block";
+                return;
+            }
+
+            // Perhitungan waktu
+            const hari = Math.floor(selisih / (1000 * 60 * 60 * 24));
+            const jam = Math.floor((selisih % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const menit = Math.floor((selisih % (1000 * 60 * 60)) / (1000 * 60));
+            const detik = Math.floor((selisih % (1000 * 60)) / 1000);
+
+            // Memasukkan angka ke masing-masing kotak berdasarkan ID-nya
+            document.getElementById("cd-hari").innerText = hari < 10 ? "0" + hari : hari;
+            document.getElementById("cd-jam").innerText = jam < 10 ? "0" + jam : jam;
+            document.getElementById("cd-menit").innerText = menit < 10 ? "0" + menit : menit;
+            document.getElementById("cd-detik").innerText = detik < 10 ? "0" + detik : detik;
+        }, 1000);
+
+
+        /* 4. SALIN NOMOR REKENING */
+        function salinRekening() {
+            const teksRekening = document.getElementById("no-rekening").innerText;
+            navigator.clipboard.writeText(teksRekening).then(() => {
+                alert("Nomor rekening berhasil disalin: " + teksRekening);
+            });
+        }
+
+
+        /* 5. KONEKSI FORM RSVP KE GOOGLE APPS SCRIPT */
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbyrsYB_p02ja1bDtBynh2RnSERgD82hisYOpNH0jsldW8Trl8LZa5VrxeQgNBZ6F0Iu_A/exec';
+        const formRSVP = document.getElementById('form-rsvp');
+        const statusKirim = document.getElementById('status-kirim');
+        const btnKirim = document.getElementById('btn-kirim-rsvp');
+
+        formRSVP.addEventListener('submit', e => {
+            e.preventDefault();
+            
+            btnKirim.disabled = true;
+            statusKirim.innerText = "Sedang mengirim data...";
+
+            fetch(scriptURL, { method: 'POST', mode: 'no-cors', body: new FormData(formRSVP) })
+                .then(response => {
+                    statusKirim.innerText = "Terima kasih! Konfirmasi kehadiran Anda telah tersimpan.";
+                    formRSVP.reset();
+                    btnKirim.disabled = false;
+                })
+                .catch(error => {
+                    statusKirim.innerText = "Gagal mengirim. Pastikan URL Google Apps Script sudah benar.";
+                    btnKirim.disabled = false;
+                });
+        });
+      
+      // 6. Putar Video Background 1 Kali Saat Halaman Terlihat di Layar
+        const semuaVideo = document.querySelectorAll('.video-bg');
+
+        const pengamatLayar = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const video = entry.target;
+                // Jika halaman masuk ke layar dan video belum pernah diputar
+                if (entry.isIntersecting && !video.dataset.sudahDiputar) {
+                    video.play();
+                    video.dataset.sudahDiputar = "true"; // Tandai agar tidak diulang lagi
+                }
+            });
+        }, {
+            threshold: 0.4 // Video mulai jalan saat 40% bagian halaman sudah terlihat
+        });
+
+        semuaVideo.forEach(video => {
+            pengamatLayar.observe(video);
+        });
+      
+    </script>
+<script>
+document.body.style.overflow = 'hidden';
+document.documentElement.style.overflow = 'hidden';
+var btn = Array.from(document.querySelectorAll('button, a')).find(e => e.textContent.includes('Buka Undangan'));
+if (btn) {
+  btn.addEventListener('click', function() {
+    document.body.style.overflow = 'auto';
+    document.documentElement.style.overflow = 'auto';
+  });
+}
+</script>
+</body>
+</html>
